@@ -1,8 +1,8 @@
 /* Reference coordinates, not administrative boundaries or exact rail tracks. */
 window.TOKYO = {
   tripReferences: [
-    { name: "Gora (Hakone)", context: "Coming from", point: [35.25064, 139.04822], description: "Gora Station, our reference point in Hakone. Direction only, not a travel route." },
-    { name: "Narita Airport", context: "Flying out", point: [35.76858, 140.388714], description: "Narita International Airport (NRT). General airport location, not a specific terminal or travel route." }
+    { name: "Gora (Hakone)", shortName: "Hakone", context: "Coming from", point: [35.25064, 139.04822], description: "Gora Station, our reference point in Hakone. Direction only, not a travel route." },
+    { name: "Narita Airport", shortName: "NRT", context: "Flying out", point: [35.76858, 140.388714], description: "Narita International Airport (NRT). General airport location, not a specific terminal or travel route." }
   ],
   areas: [
     { name: "Shinjuku", icon: "shopping", center: [35.6938, 139.7005], radius: 1150, color: "#b76846", description: "A busy west-side hub: shopping, food, skyscrapers, and a huge station with many rail connections." },

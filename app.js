@@ -381,6 +381,7 @@
       const text = element("span", "direction-text");
       text.appendChild(element("strong", "", place.name));
       text.appendChild(element("small", "", place.context));
+      text.appendChild(element("span", "direction-short", place.shortName || place.name));
       button.appendChild(text);
       button.addEventListener("click", function () {
         map.stop();

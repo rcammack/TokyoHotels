@@ -81,6 +81,7 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
 .direction-arrow { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; border-radius: 50%; background: #f3e7dd; color: #9c573a; font-size: 21px; line-height: 1; }
 .direction-text strong, .destination-label strong { display: block; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .direction-text small, .destination-label small { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+.direction-short { display: none; }
 .destination-pin { background: none; border: 0; }
 .destination-dot { display: block; width: 18px; height: 18px; border: 4px solid #b76846; border-radius: 50%; background: #fffdf8; box-shadow: 0 2px 6px #0002; }
 .destination-label { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: block; padding: 7px 10px; background: #fffdf8f5; border: 1px solid #d6ddd4; border-radius: 7px; text-align: center; }
@@ -112,6 +113,9 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
   .intro > p:last-child { margin-bottom: 22px; }
   .map-toolbar { top: 12px; left: 12px; right: 12px; }
   .layer-controls { gap: 10px; padding: 10px; }
+  .direction-indicator { min-height: 44px; gap: 6px; padding: 7px 9px; border-radius: 24px; }
+  .direction-text > strong, .direction-text > small { display: none; }
+  .direction-text .direction-short { display: block; font-size: 11px; font-weight: 700; }
   .map-status { top: 65px; left: 12px; right: 12px; }
   .area-name { font-size: 12px; }
 }
