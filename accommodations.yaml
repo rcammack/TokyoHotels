@@ -1,0 +1,15 @@
+# Duplicate an entry to add a stay; keep each id unique.
+# Paste the full listing address. Pins are located automatically.
+# Japanese addresses generally give the most precise matches.
+
+stays:
+  - id: shinjuku-01
+    address: "東京都新宿区歌舞伎町1丁目4番1号"
+    type: "Airbnb"
+    beds: 4
+    rooms: 2
+    cost: "JPY 240,000 total"
+    station_distance: "8-minute walk to Shinjuku Station"
+    url: "https://www.airbnb.com/s/Shinjuku--Tokyo--Japan/homes"
+    link_label: "Browse Shinjuku on Airbnb"
+    notes: "Add stay details here."

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <meta name="description" content="A quiet map of Tokyo neighborhoods, the Yamanote Line, and our family accommodation shortlist.">
+    <title>Tokyo | Our family stay</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
+    <script defer src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+    <script defer src="./tokyo-data.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Tokyo family map home">TOKYO<span> / together</span></a>
+      <span class="header-note">A little context for our next adventure</span>
+    </header>
+    <main class="layout">
+      <aside class="sidebar" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">OUR FAMILY SHORTLIST</p>
+          <h1 id="page-title">Find our<br>Tokyo base.</h1>
+          <p>Seven areas to explore. One place to call home. Pick an area or a stay to see where it fits.</p>
+        </div>
+        <section class="areas-section" aria-labelledby="areas-heading">
+          <h2 id="areas-heading">Get to know the areas</h2>
+          <div id="area-buttons" class="area-buttons"></div>
+          <p id="area-description" class="area-description" aria-live="polite">Tap an area to take a closer look.</p>
+        </section>
+        <section class="stays-section" aria-labelledby="stays-heading">
+          <div class="section-heading">
+            <h2 id="stays-heading">Places to stay</h2>
+            <span id="stay-count" class="count">0</span>
+          </div>
+          <p class="section-note">Our accommodation options, all in one place.</p>
+          <p id="status" role="status" aria-live="polite">Loading our shortlist...</p>
+          <div id="stays"></div>
+        </section>
+        <footer class="sidebar-footer">
+          Edit <code>accommodations.yaml</code> to update the shortlist.<br>
+          Addresses located using <a href="https://maps.gsi.go.jp/">GSI</a> /
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>
+          Prices and station distances are entered manually.
+        </footer>
+      </aside>
+      <section class="map-section" aria-label="Tokyo trip map">
+        <div class="map-toolbar">
+          <div class="layer-controls" role="group" aria-label="Map layers">
+            <label><input id="show-areas" type="checkbox" checked><span class="area-key"></span> Areas</label>
+            <label><input id="show-line" type="checkbox" checked><span class="line-key"></span> Yamanote</label>
+          </div>
+          <button id="reset-map" class="reset-button" type="button" title="Return to Tokyo areas and stays">Show all</button>
+        </div>
+        <div id="map" aria-label="Interactive map showing Tokyo areas and accommodation"></div>
+        <p id="map-status" class="map-status" role="status" hidden></p>
+      </section>
+    </main>
+    <noscript><p class="noscript">Please enable JavaScript to view the interactive map.</p></noscript>
+  </body>
+</html>
