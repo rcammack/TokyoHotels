@@ -93,7 +93,7 @@
           throw new Error(label + ": " + key + " must be text or a non-negative number.");
         }
       });
-      ["type", "station_distance", "notes", "url", "link_label"].forEach(function (key) {
+      ["title", "type", "station_distance", "notes", "url", "link_label"].forEach(function (key) {
         if (stay[key] != null && typeof stay[key] !== "string") {
           throw new Error(label + ": " + key + " must be text (wrap it in quotes).");
         }
@@ -144,18 +144,21 @@
     });
   }
 
+  function stayTitle(stay, index) {
+    return stay.title && stay.title.trim() || (stay.type || "Stay") + " " + (index + 1);
+  }
+
   function addStayPin(stay, index, coordinates) {
     if (!map) return;
     if (pins.has(stay.id)) map.removeLayer(pins.get(stay.id));
     const popup = element("div");
-    popup.appendChild(element("strong", "", (stay.type || "Stay") + " " + (index + 1)));
+    popup.appendChild(element("strong", "", stayTitle(stay, index)));
     if (stay.cost != null) popup.appendChild(element("p", "", stay.cost));
-    popup.appendChild(element("p", "", stay.address));
     if (stay.station_distance) popup.appendChild(element("p", "", stay.station_distance));
     if (stay.url) popup.appendChild(externalLink(safeLink(stay.url), stay.link_label || "View listing", "popup-link"));
     const pin = L.marker([coordinates.lat, coordinates.lng], {
-      title: stay.address,
-      alt: "Stay " + (index + 1) + ": " + stay.address,
+      title: stayTitle(stay, index),
+      alt: stayTitle(stay, index),
       icon: L.divIcon({
         className: "stay-pin", html: "<span><b>" + (index + 1) + "</b></span>",
         iconSize: [35, 35], iconAnchor: [17, 38], popupAnchor: [0, -37]
@@ -171,14 +174,89 @@
 
   function readCache(address) {
     try {
-      const cached = JSON.parse(localStorage.getItem("tokyo-address-v2:" + address));
+      const cached = JSON.parse(localStorage.getItem("tokyo-address-v3:" + address));
       return validCoordinates(cached) ? cached : null;
     } catch (error) { return null; }
   }
 
   function saveCache(address, coordinates) {
-    try { localStorage.setItem("tokyo-address-v2:" + address, JSON.stringify(coordinates)); }
+    try { localStorage.setItem("tokyo-address-v3:" + address, JSON.stringify(coordinates)); }
     catch (error) { /* The map still works when browser storage is unavailable. */ }
+  }
+
+  function normalizeRomanizedAddress(address) {
+    return address.normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[\u2010-\u2015\u2212]/g, "-");
+  }
+
+  function postalAddressParts(address) {
+    const normalized = normalizeRomanizedAddress(address);
+    const postcode = normalized.match(/\b(\d{3})[- ]?(\d{4})\b/);
+    if (!postcode) return null;
+    const street = normalized.replace(postcode[0], "");
+    const numbers = street.match(/\b(\d{1,2})\s*[- ]?\s*chome\s*[- ,]*(\d{1,3})(?:\s*-\s*(\d{1,3}))?\b/i) ||
+      street.match(/\b(\d{1,2})\s*-\s*(\d{1,3})\s*-\s*(\d{1,3})\b/);
+    if (!numbers) return null;
+    return {
+      postcode: postcode[1] + postcode[2],
+      block: numbers[1] + "丁目" + numbers[2] + "番" + (numbers[3] ? numbers[3] + "号" : "")
+    };
+  }
+
+  async function fetchLookup(url) {
+    const wait = Math.max(0, 1100 - (Date.now() - lastLookup));
+    if (wait) await new Promise(function (resolve) { setTimeout(resolve, wait); });
+    lastLookup = Date.now();
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+      referrerPolicy: "strict-origin-when-cross-origin"
+    });
+    if (!response.ok) throw new Error("Address lookup is unavailable. Use Retry to try again later.");
+    return response.json();
+  }
+
+  async function japanesePostalAddress(address) {
+    const parts = postalAddressParts(address);
+    if (!parts) return null;
+    const data = await fetchLookup("https://zipcloud.ibsnet.co.jp/api/search?" +
+      new URLSearchParams({ zipcode: parts.postcode }));
+    if (data.status !== 200 || !Array.isArray(data.results)) return null;
+    const towns = Array.from(new Set(data.results.filter(function (result) {
+      return result.zipcode === parts.postcode && result.address1 && result.address2 && result.address3 &&
+        !/[（）]/.test(result.address3);
+    }).map(function (result) {
+      return result.address1 + result.address2 + result.address3;
+    })));
+    // A postcode can cover multiple towns; never guess which one the guest meant.
+    return towns.length === 1 ? towns[0] + parts.block : null;
+  }
+
+  async function geocodeAddress(address, japanese) {
+    const params = japanese ? new URLSearchParams({ q: address }) :
+      new URLSearchParams({
+        q: address, format: "jsonv2", limit: "1", countrycodes: "jp",
+        viewbox: "139.4,35.9,140.0,35.3", bounded: "1"
+      });
+    const endpoint = japanese ? "https://msearch.gsi.go.jp/address-search/AddressSearch" :
+      "https://nominatim.openstreetmap.org/search";
+    const matches = await fetchLookup(endpoint + "?" + params);
+    if (!Array.isArray(matches) || !matches.length) {
+      throw new Error("Address not found. Check the full street address and postcode, or try the listing's Japanese address.");
+    }
+    const match = matches[0];
+    const point = japanese && match.geometry && match.geometry.coordinates;
+    const matchedAddress = ((match.properties && match.properties.title) || "").normalize("NFKC");
+    const coordinates = {
+      lat: Number(japanese ? point && point[1] : match.lat),
+      lng: Number(japanese ? point && point[0] : match.lon),
+      approximate: japanese ? !/\d+\s*(?:番|[号\-])/.test(matchedAddress) :
+        !match.place_rank || match.place_rank < 28
+    };
+    if (!validCoordinates(coordinates)) throw new Error("The lookup returned an invalid location.");
+    if (coordinates.lat < 35.3 || coordinates.lat > 35.9 || coordinates.lng < 139.4 || coordinates.lng > 140.0) {
+      throw new Error("The address matched outside the Tokyo area. Check the full address.");
+    }
+    return coordinates;
   }
 
   function lookupAddress(address) {
@@ -186,40 +264,26 @@
     const cached = readCache(address);
     if (cached) return Promise.resolve(cached);
     if (pendingLookups.has(address)) return pendingLookups.get(address);
-    // Serialize and cache lookups for this small family shortlist.
     const result = lookupQueue.then(async function () {
-      const wait = Math.max(0, 1100 - (Date.now() - lastLookup));
-      if (wait) await new Promise(function (resolve) { setTimeout(resolve, wait); });
-      lastLookup = Date.now();
-      const japanese = /[\u3040-\u30ff\u3400-\u9fff]/.test(address);
-      const params = japanese ? new URLSearchParams({ q: address }) :
-        new URLSearchParams({
-          q: address, format: "jsonv2", limit: "1", countrycodes: "jp",
-          viewbox: "139.4,35.9,140.0,35.3", bounded: "1"
-        });
-      const endpoint = japanese ? "https://msearch.gsi.go.jp/address-search/AddressSearch" :
-        "https://nominatim.openstreetmap.org/search";
-      const response = await fetch(endpoint + "?" + params, {
-        signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
-        referrerPolicy: "strict-origin-when-cross-origin"
-      });
-      if (!response.ok) throw new Error("Address lookup is unavailable. Use Retry to try again later.");
-      const matches = await response.json();
-      if (!Array.isArray(matches) || !matches.length) {
-        throw new Error("Address not found. Check the full street address; the listing's Japanese address often works best.");
-      }
-      const match = matches[0];
-      const point = japanese && match.geometry && match.geometry.coordinates;
-      const matchedAddress = ((match.properties && match.properties.title) || "").normalize("NFKC");
-      const coordinates = {
-        lat: Number(japanese ? point && point[1] : match.lat),
-        lng: Number(japanese ? point && point[0] : match.lon),
-        approximate: japanese ? !/\d+\s*(?:番|[号\-])/.test(matchedAddress) :
-          !match.place_rank || match.place_rank < 28
-      };
-      if (!validCoordinates(coordinates)) throw new Error("The lookup returned an invalid location.");
-      if (coordinates.lat < 35.3 || coordinates.lat > 35.9 || coordinates.lng < 139.4 || coordinates.lng > 140.0) {
-        throw new Error("The address matched outside the Tokyo area. Check the full address.");
+      let coordinates;
+      if (/[\u3040-\u30ff\u3400-\u9fff]/.test(address)) {
+        coordinates = await geocodeAddress(address, true);
+      } else {
+        let postalMatch;
+        try {
+          const japanese = await japanesePostalAddress(address);
+          if (japanese) postalMatch = await geocodeAddress(japanese, true);
+        } catch (error) { /* Fall back to the normal lookup if postcode conversion is unavailable. */ }
+        if (postalMatch && !postalMatch.approximate) coordinates = postalMatch;
+        else {
+          try {
+            const direct = await geocodeAddress(normalizeRomanizedAddress(address), false);
+            coordinates = postalMatch && direct.approximate ? postalMatch : direct;
+          } catch (error) {
+            if (!postalMatch) throw error;
+            coordinates = postalMatch;
+          }
+        }
       }
       saveCache(address, coordinates);
       return coordinates;
@@ -236,7 +300,7 @@
     kicker.appendChild(element("span", "pin-number", String(index + 1).padStart(2, "0")));
     kicker.appendChild(element("span", "", stay.type || "Stay"));
     card.appendChild(kicker);
-    card.appendChild(element("h3", "", stay.address));
+    card.appendChild(element("h3", "", stayTitle(stay, index)));
     const facts = [];
     if (stay.rooms != null) facts.push(typeof stay.rooms === "string" ? stay.rooms :
       stay.rooms + (stay.rooms === 1 ? " room" : " rooms"));
@@ -398,6 +462,7 @@
 
     const areaLayer = L.layerGroup().addTo(map);
     const railLayer = L.layerGroup().addTo(map);
+    const ginzaLayer = L.layerGroup().addTo(map);
     const stationLabels = [];
     TOKYO.areas.forEach(function (area) {
       const button = element("button", "area-button");
@@ -441,23 +506,27 @@
         title: button.title, keyboard: true
       }).addTo(areaLayer).on("click", focusArea);
     });
-    const railPoints = TOKYO.stations.map(function (station) { return station.point; });
-    railPoints.push(TOKYO.stations[0].point);
-    L.polyline(railPoints, { color: "#fff", weight: 7, opacity: 0.85, interactive: false }).addTo(railLayer);
-    L.polyline(railPoints, { color: "#40883b", weight: 3.5, opacity: 0.9, interactive: false }).addTo(railLayer);
-    TOKYO.stations.forEach(function (station) {
-      const marker = L.circleMarker(station.point, {
-        radius: 3, color: "#40883b", weight: 1.5, fillColor: "#fffdf8", fillOpacity: 1
-      }).addTo(railLayer).bindTooltip(station.name, { direction: "right", className: "station-tooltip" });
-      marker.bindPopup(element("div", "", station.name + " \u00b7 JR Yamanote Line"));
-      stationLabels.push(marker);
-    });
+    function addRailLine(stations, layer, color, name, loop, tooltipClass) {
+      const points = stations.map(function (station) { return station.point; });
+      if (loop) points.push(stations[0].point);
+      L.polyline(points, { color: "#fff", weight: 7, opacity: 0.85, interactive: false }).addTo(layer);
+      L.polyline(points, { color: color, weight: 3.5, opacity: 0.9, interactive: false }).addTo(layer);
+      stations.forEach(function (station) {
+        const marker = L.circleMarker(station.point, {
+          radius: 3, color: color, weight: 1.5, fillColor: "#fffdf8", fillOpacity: 1
+        }).addTo(layer).bindTooltip(station.name, { direction: "right", className: tooltipClass });
+        marker.bindPopup(element("div", "", station.name + " \u00b7 " + name));
+        stationLabels.push({ marker: marker, name: station.name, tooltipClass: tooltipClass });
+      });
+    }
+    addRailLine(TOKYO.stations, railLayer, "#40883b", "JR Yamanote Line", true, "station-tooltip");
+    addRailLine(TOKYO.ginzaStations, ginzaLayer, "#f39700", "Tokyo Metro Ginza Line", false,
+      "station-tooltip ginza-station-tooltip");
     function updateStationLabels() {
-      stationLabels.forEach(function (marker, index) {
-        marker.unbindTooltip();
-        const station = TOKYO.stations[index];
-        marker.bindTooltip(station.name, {
-          permanent: map.getZoom() >= 14, direction: "right", className: "station-tooltip"
+      stationLabels.forEach(function (station) {
+        station.marker.unbindTooltip();
+        station.marker.bindTooltip(station.name, {
+          permanent: map.getZoom() >= 14, direction: "right", className: station.tooltipClass
         });
       });
     }
@@ -468,6 +537,9 @@
     });
     document.getElementById("show-line").addEventListener("change", function (event) {
       if (event.target.checked) map.addLayer(railLayer); else map.removeLayer(railLayer);
+    });
+    document.getElementById("show-ginza").addEventListener("change", function (event) {
+      if (event.target.checked) map.addLayer(ginzaLayer); else map.removeLayer(ginzaLayer);
     });
     document.getElementById("reset-map").addEventListener("click", function () {
       document.querySelectorAll(".area-button").forEach(function (button) { button.setAttribute("aria-pressed", "false"); });

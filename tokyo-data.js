@@ -9,11 +9,32 @@ window.TOKYO = {
     { name: "Ikebukuro", icon: "playground", center: [35.7295, 139.7109], radius: 1000, color: "#8a70aa", description: "A northwestern hub for shopping, entertainment, and connections across the city." },
     { name: "Shibuya", icon: "shopping", center: [35.6595, 139.7005], radius: 1050, color: "#c47483", description: "The famous crossing, shops, cafes, and lively streets on the southwest side of central Tokyo." },
     { name: "Odaiba", icon: "playground", center: [35.6267, 139.7753], radius: 1550, color: "#4b8fa6", description: "Waterfront space, bay views, and large attractions. Reach it by other lines, not the Yamanote directly." },
-    { name: "Asakusa", icon: "temple", center: [35.7120, 139.7963], radius: 950, color: "#bc8a39", description: "Senso-ji and traditional shopping streets near the Sumida River. Not directly on the Yamanote." },
-    { name: "Ginza", icon: "shopping", center: [35.6717, 139.7650], radius: 850, color: "#87944b", description: "Department stores, dining, and elegant shopping streets. Yurakucho is a nearby Yamanote stop." },
+    { name: "Asakusa", icon: "temple", center: [35.7120, 139.7963], radius: 950, color: "#bc8a39", description: "Senso-ji and traditional shopping streets near the Sumida River. The Ginza Line connects to Ueno, Ginza, and Shibuya; Asakusa isn't on the Yamanote." },
+    { name: "Ginza", icon: "shopping", center: [35.6717, 139.7650], radius: 850, color: "#87944b", description: "Department stores, dining, and elegant shopping streets. On the Ginza Line; Yurakucho is a nearby Yamanote stop." },
     { name: "Ueno", icon: "museum", center: [35.7146, 139.7732], radius: 1000, color: "#418a78", description: "A large park, museums, Ameyoko market, and a useful northeast-side rail hub." }
   ],
-  // Clockwise station order. Straight segments deliberately avoid implying track accuracy.
+  ginzaStations: [
+    { name: "Shibuya", point: [35.6587, 139.7030] },
+    { name: "Omote-sando", point: [35.6652, 139.7125] },
+    { name: "Gaiemmae", point: [35.6707, 139.7178] },
+    { name: "Aoyama-itchome", point: [35.6728, 139.7239] },
+    { name: "Akasaka-mitsuke", point: [35.6770, 139.7372] },
+    { name: "Tameike-sanno", point: [35.6736, 139.7415] },
+    { name: "Toranomon", point: [35.6701, 139.7498] },
+    { name: "Shimbashi", point: [35.6671, 139.7585] },
+    { name: "Ginza", point: [35.6719, 139.7639] },
+    { name: "Kyobashi", point: [35.6768, 139.7700] },
+    { name: "Nihombashi", point: [35.6817, 139.7748] },
+    { name: "Mitsukoshimae", point: [35.6849, 139.7739] },
+    { name: "Kanda", point: [35.6921, 139.7713] },
+    { name: "Suehirocho", point: [35.7029, 139.7717] },
+    { name: "Ueno-hirokoji", point: [35.7079, 139.7730] },
+    { name: "Ueno", point: [35.7119, 139.7772] },
+    { name: "Inaricho", point: [35.7115, 139.7820] },
+    { name: "Tawaramachi", point: [35.7099, 139.7908] },
+    { name: "Asakusa", point: [35.7107, 139.7975] }
+  ],
+  // Clockwise Yamanote station order; both lines use straight reference segments.
   stations: [
     { name: "Tokyo", point: [35.6812, 139.7671] },
     { name: "Yurakucho", point: [35.6751, 139.7633] },

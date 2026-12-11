@@ -4,12 +4,35 @@
 
 stays:
   - id: shinjuku-01
-    address: "東京都新宿区歌舞伎町1丁目4番1号"
+    title: "Shin-Okubo Airbnb"
+    address: "169-0072, Tokyo, Shinjuku City, Ōkubo, 1-chōme-16-16 Ōkubo, Japan"
     type: "Airbnb"
-    beds: 4
+    beds: "4 double beds, 1 sofa"
     rooms: 2
-    cost: "JPY 240,000 total"
-    station_distance: "8-minute walk to Shinjuku Station"
-    url: "https://www.airbnb.com/s/Shinjuku--Tokyo--Japan/homes"
-    link_label: "Browse Shinjuku on Airbnb"
-    notes: "Add stay details here."
+    cost: "$2,247"
+    station_distance: "4 min walk to shin-okubo station (1 stop from shinjuku)"
+    url: "https://www.airbnb.com/rooms/1517846535869372418?src_section=BOOKING_EMAIL_HERO_IMAGE&c=.pi80.pkYm9va2luZy9ndWVzdC9SZXNlcnZhdGlvbkNvbmZpcm1hdGlvblRlbXBsYXRl&euid=ab46a290-283b-da56-572a-6accdc5c117d&source_impression_id=p3_1796948749_P3HXnJUahgzKMsho"
+    link_label: "Rental unit on Airbnb"
+    notes: "free cancellation, up to 8 guests"
+  - id: hotel-01
+    title: "Hilton Doubletree Hotel"
+    address: "135-0063 Tokyo 3-7-3 Ariake, Koto-ku Japan"
+    type: "Hotel"
+    beds: "1 double bed, 1 twin"
+    rooms: 1
+    cost: "$1,793 ($324 for 1 room x 5 nights)"
+    station_distance: "1 min walk to ariake station, takes longer to get to central tokyo though"
+    url: "https://www.hilton.com/en/hotels/tyoardi-doubletree-tokyo-ariake/"
+    link_label: "Hilton Doubletree"
+    notes: "non-refundable, just for mom dad bubba murphy"
+  - id: hotel-02
+    title: "Mitsui Garden Gotanda"
+    address: "2-2-6, Higashi-Gotanda, Shingawa-ku, Tokyo, Tokyo, 141-0022"
+    type: "Hotel"
+    beds: "2 queen beds, 1 double"
+    rooms: 3
+    cost: "$4,491 ($275x2 + $267+ x 5 nights)"
+    station_distance: "1 min walk to gotanda station"
+    url: "https://www.gardenhotels.co.jp/gotanda/eng/?fbclid=IwAR0F_TLA8jKiZ5gruIsM_XwJO5jPNWzSN8rCo8seXIcsJiJ14We98obQ-4Q&gad_source=1&gad_campaignid=24228197447&gbraid=0AAAAA9pvphOeYzBYHVGGvggrK3IO7TZIL&gclid=CjwKCAiAuOnYBhA1EiwAH9Hv_F12GzMka1wr-s3_cm9njftp5LCiSKFqnerpp68nGo2UXTW3SRqCwhoCCUwQAvD_BwE"
+    link_label: "mitsui garden website"
+    notes: "price with free cancellation, cheaper if non-refundable"

@@ -11,9 +11,10 @@ and give it a unique `id`. The fields are:
 ```yaml
 stays:
   - id: shinjuku-01
+    title: "Our Shinjuku apartment"
     address: "Paste the full listing address here"
     type: "Airbnb"
-    beds: 4
+    beds: "2 queen beds + 2 single beds"
     rooms: 2
     cost: "JPY 240,000 total"
     station_distance: "8-minute walk to Shinjuku Station"
@@ -24,19 +25,24 @@ stays:
 
 Only `id` and `address` are required. Rooms, beds, and cost accept numbers or text.
 Station distance is displayed exactly as you write it. Prices and distances
-are not automatically calculated.
+are not automatically calculated. `title` is the card and map popup heading;
+the address is only used to locate the pin, not displayed.
 
 **The address places the pin automatically when the page loads. No coordinates
 or lookup button are needed.** Paste the full street address, ideally in Japanese,
 for the best match. Japanese addresses use Japan's Geospatial Information
-Authority (GSI) address search; English addresses use OpenStreetMap Nominatim.
+Authority (GSI) address search. Romanized addresses with a Japanese postcode and
+block numbers (including macrons such as `chōme`) are converted using zipcloud's
+Japan Post locality data, then looked up with GSI. Other English addresses fall
+back to OpenStreetMap Nominatim.
 Results are cached by address in each browser, so changing an address automatically
 triggers a new lookup. Failed lookups show an error and a Retry button, not a
 made-up location. Approximate matches are labeled on the card.
 
 Lookups are queued one at a time, at least 1.1 seconds apart, and limited to the
 Tokyo region. This is for a small family shortlist, not bulk geocoding or a
-high-traffic site. Addresses are sent to the relevant external lookup service.
+high-traffic site. Addresses are sent to the relevant external lookup service;
+postcode conversion sends only the postcode to zipcloud.
 Nominatim's [usage policy](https://operations.osmfoundation.org/policies/nominatim/)
 requires attribution, caching, and a maximum of one request per second across
 the application; keep usage small and don't run mass address imports.
@@ -65,6 +71,9 @@ No build workflow is needed. `.nojekyll` keeps the YAML file available as-is.
 - Seven approximate neighborhood highlights, not administrative boundaries.
 - All 30 Yamanote stations, connected in order with straight segments for
   orientation. This is not exact track geometry or a route planner.
+- The orange Ginza Line connects all 19 stations from Shibuya to Asakusa,
+  including Ginza and Ueno. It has a separate toggle and uses the same
+  station-to-station reference style, not exact track geometry.
 - Gora Station (Hakone) and Narita Airport have reference markers, but never
   expand the default Tokyo overview. Off-screen edge arrows point toward them;
   click an arrow to visit its marker, or pan/zoom out to find it. "Show all"
@@ -78,6 +87,7 @@ No build workflow is needed. `.nojekyll` keeps the YAML file available as-is.
   [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Address lookup: [GSI](https://maps.gsi.go.jp/) and
   [Nominatim](https://operations.osmfoundation.org/policies/nominatim/).
+- Postcode lookup: [zipcloud](https://zipcloud.ibsnet.co.jp/doc/api).
 - YAML parsing: [js-yaml](https://github.com/nodeca/js-yaml).
 
 Internet access is needed for the map tiles, CDN libraries, optional fonts, and

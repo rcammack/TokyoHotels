@@ -63,6 +63,7 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
 .layer-controls input { accent-color: var(--green); margin: 0 2px 0 0; width: 14px; height: 14px; }
 .area-key { width: 10px; height: 10px; border: 1px solid #bc8a39; background: #bc8a3933; border-radius: 50%; }
 .line-key { width: 17px; height: 3px; background: #40883b; }
+.ginza-line-key { background: #f39700; }
 .reset-button { background: #fffdf8; color: var(--ink); padding: 12px; border: 1px solid #d6ddd4; border-radius: 9px; white-space: nowrap; font-size: 12px; }
 .map-status { position: absolute; z-index: 600; top: 76px; left: 20px; right: 20px; background: #fff4e6; border: 1px solid #ddb98c; border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; }
 .area-label { background: none; border: none; }
@@ -85,6 +86,7 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
 .destination-label { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: block; padding: 7px 10px; background: #fffdf8f5; border: 1px solid #d6ddd4; border-radius: 7px; text-align: center; }
 .station-tooltip { background: #fffdf8ec; border: none; box-shadow: none; padding: 2px 5px; font-family: "DM Sans", sans-serif; font-size: 10px; color: #49624e; }
 .station-tooltip::before { display: none; }
+.ginza-station-tooltip { color: #885400; }
 .leaflet-container { font-family: "DM Sans", sans-serif; }
 .leaflet-control-attribution { font-size: 9px !important; }
 .leaflet-popup-content { line-height: 1.6; }
