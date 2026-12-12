@@ -39,6 +39,14 @@
             <span id="stay-count" class="count">0</span>
           </div>
           <p class="section-note">Our accommodation options, all in one place.</p>
+          <div class="stay-sort">
+            <label for="sort-stays">Sort by</label>
+            <select id="sort-stays" disabled>
+              <option value="original">Original order</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </div>
           <p id="status" role="status" aria-live="polite">Loading our shortlist...</p>
           <div id="stays"></div>
         </section>
@@ -55,6 +63,8 @@
             <label><input id="show-areas" type="checkbox" checked><span class="area-key"></span> Areas</label>
             <label><input id="show-line" type="checkbox" checked><span class="line-key"></span> Yamanote</label>
             <label title="Tokyo Metro Ginza Line"><input id="show-ginza" type="checkbox" checked><span class="line-key ginza-line-key"></span> Ginza</label>
+            <label title="Tokyo Metro Marunouchi Line"><input id="show-marunouchi" type="checkbox"><span class="line-key marunouchi-line-key"></span> Marunouchi</label>
+            <label title="Tokyo Metro Yurakucho Line"><input id="show-yurakucho" type="checkbox"><span class="line-key yurakucho-line-key"></span> Yurakucho</label>
           </div>
           <button id="reset-map" class="reset-button" type="button" title="Return to Tokyo areas and stays">Show all</button>
         </div>

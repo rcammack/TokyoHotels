@@ -108,7 +108,7 @@ stays:
     type: "Hotel"
     beds: "full bed x4"
     rooms: 4
-    cost: "$2,987"
+    cost: "$2,897"
     station_distance: "2 min walk to akasaka station, 10 mins to station on ginza line"
     url: "https://www.booking.com/hotel/jp/chisun-grand-akasaka.html?aid=898224&label=hotel_details-OmfQyX%401797063717&sid=f349e9aaeab329fe37b891ce24fb9943&age=10&age=4&all_sr_blocks=31014405_415325505_1_2_0%2C31014405_415325505_1_2_0%2C31014405_415325505_0_2_0%2C31014405_415325505_0_2_0&checkin=2027-03-23&checkout=2027-03-28&dest_id=310144&dest_type=hotel&dist=0&group_adults=5&group_children=2&hapos=1&highlighted_blocks=31014405_415325505_1_2_0%2C31014405_415325505_1_2_0%2C31014405_415325505_0_2_0%2C31014405_415325505_0_2_0&hpos=1&matching_block_id=31014405_415325505_1_2_0&no_rooms=2&req_adults=5&req_age=10&req_age=4&req_children=2&room1=A%2CA%2C10&room2=A%2CA%2CA%2C4&sb_price_type=total&sr_order=popularity&sr_pri_blocks=31014405_415325505_1_2_0__11356364%2C31014405_415325505_1_2_0__11356364%2C31014405_415325505_0_2_0__12007273%2C31014405_415325505_0_2_0__12007273&srepoch=1797064850&srpvid=dfd4a3ede0578b5046b95b7e0caf48bf&type=total&ucfs=1&"
     link_label: "booking.com"

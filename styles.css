@@ -37,6 +37,9 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
 .section-heading h2 { margin: 0; }
 .count { font-size: 11px; background: #e4e9e0; padding: 3px 7px; border-radius: 20px; }
 .section-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 10px 0 15px; }
+.stay-sort { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
+.stay-sort select { min-width: 0; min-height: 40px; flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: #fffdf8; color: var(--ink); font: inherit; }
+.stay-sort select:focus-visible { outline: 3px solid #ba653c; outline-offset: 3px; }
 #status { font-size: 13px; line-height: 1.6; }
 .stay-card { background: #fffdf8; border: 1px solid var(--border); border-radius: 15px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 16px #263d3605; }
 .stay-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px #27785b16; }
@@ -64,6 +67,8 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
 .area-key { width: 10px; height: 10px; border: 1px solid #bc8a39; background: #bc8a3933; border-radius: 50%; }
 .line-key { width: 17px; height: 3px; background: #40883b; }
 .ginza-line-key { background: #f39700; }
+.marunouchi-line-key { background: #e60012; }
+.yurakucho-line-key { background: #c1a470; }
 .reset-button { background: #fffdf8; color: var(--ink); padding: 12px; border: 1px solid #d6ddd4; border-radius: 9px; white-space: nowrap; font-size: 12px; }
 .map-status { position: absolute; z-index: 600; top: 76px; left: 20px; right: 20px; background: #fff4e6; border: 1px solid #ddb98c; border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; }
 .area-label { background: none; border: none; }
@@ -88,6 +93,8 @@ h2 { font-size: 14px; margin: 0 0 13px; font-weight: 700; }
 .station-tooltip { background: #fffdf8ec; border: none; box-shadow: none; padding: 2px 5px; font-family: "DM Sans", sans-serif; font-size: 10px; color: #49624e; }
 .station-tooltip::before { display: none; }
 .ginza-station-tooltip { color: #885400; }
+.marunouchi-station-tooltip { color: #9d2834; }
+.yurakucho-station-tooltip { color: #766038; }
 .leaflet-container { font-family: "DM Sans", sans-serif; }
 .leaflet-control-attribution { font-size: 9px !important; }
 .leaflet-popup-content { line-height: 1.6; }

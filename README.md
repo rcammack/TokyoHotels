@@ -27,6 +27,8 @@ Only `id` and `address` are required. Rooms, beds, and cost accept numbers or te
 Station distance is displayed exactly as you write it. Prices and distances
 are not automatically calculated. `title` is the card and map popup heading;
 the address is only used to locate the pin, not displayed.
+Price sorting uses the leading amount in `cost`, ignoring any rate breakdown
+in parentheses. Use the same currency for comparable prices.
 
 **The address places the pin automatically when the page loads. No coordinates
 or lookup button are needed.** Paste the full street address, ideally in Japanese,
@@ -69,11 +71,21 @@ No build workflow is needed. `.nojekyll` keeps the YAML file available as-is.
 ## Map notes and credits
 
 - Seven approximate neighborhood highlights, not administrative boundaries.
+- Only Yamanote and Ginza are shown by default among the rail lines. Use the
+  independent toggles to show Marunouchi or Yurakucho.
 - All 30 Yamanote stations, connected in order with straight segments for
   orientation. This is not exact track geometry or a route planner.
 - The orange Ginza Line connects all 19 stations from Shibuya to Asakusa,
   including Ginza and Ueno. It has a separate toggle and uses the same
   station-to-station reference style, not exact track geometry.
+- The red Marunouchi Line has its own toggle, with 25 main-line stations from
+  Ogikubo through Shinjuku, Ginza, and Tokyo to Ikebukuro, plus the three-station
+  Honancho branch from Nakano-sakaue. The branch is drawn separately; no extra
+  connection is implied. It uses straight reference segments like the other lines.
+- The gold Yurakucho Line connects all 24 stations from Wakoshi to Shin-kiba,
+  including Ikebukuro, Iidabashi, Yurakucho, and Ginza-itchome.
+- These additional lines use approximate station-to-station segments and do not
+  expand the default Tokyo overview to include their outlying stations.
 - Gora Station (Hakone) and Narita Airport have reference markers, but never
   expand the default Tokyo overview. Off-screen edge arrows point toward them;
   click an arrow to visit its marker, or pan/zoom out to find it. "Show all"

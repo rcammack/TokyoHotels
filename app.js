@@ -148,6 +148,33 @@
     return stay.title && stay.title.trim() || (stay.type || "Stay") + " " + (index + 1);
   }
 
+  function priceAmount(cost) {
+    if (typeof cost === "number") return cost;
+    if (typeof cost !== "string") return null;
+    const text = cost.normalize("NFKC").trim()
+      .replace(/^(?:(?:[A-Z]{2,3}\s*)?[$¥€£]|[A-Z]{3})\s*/i, "");
+    // Only the leading total counts, not room/night rates inside parentheses.
+    const match = text.match(/^\d[\d,]*(?:\.\d+)?(?=\s|$|\()/);
+    return match ? Number(match[0].replace(/,/g, "")) : null;
+  }
+
+  function sortStays() {
+    const order = document.getElementById("sort-stays").value;
+    const entries = Array.from(cards.values()).map(function (card, index) {
+      return { card: card, index: index, price: card.dataset.price === undefined ? null : Number(card.dataset.price) };
+    });
+    if (order !== "original") {
+      const direction = order === "price-desc" ? -1 : 1;
+      entries.sort(function (a, b) {
+        if (a.price === null) return b.price === null ? a.index - b.index : 1;
+        if (b.price === null) return -1;
+        return direction * (a.price - b.price) || a.index - b.index;
+      });
+    }
+    const container = document.getElementById("stays");
+    entries.forEach(function (entry) { container.appendChild(entry.card); });
+  }
+
   function addStayPin(stay, index, coordinates) {
     if (!map) return;
     if (pins.has(stay.id)) map.removeLayer(pins.get(stay.id));
@@ -296,6 +323,8 @@
 
   async function renderStay(stay, index) {
     const card = element("article", "stay-card");
+    const price = priceAmount(stay.cost);
+    if (price !== null) card.dataset.price = String(price);
     const kicker = element("div", "card-kicker");
     kicker.appendChild(element("span", "pin-number", String(index + 1).padStart(2, "0")));
     kicker.appendChild(element("span", "", stay.type || "Stay"));
@@ -464,6 +493,8 @@
     const areaLayer = L.layerGroup().addTo(map);
     const railLayer = L.layerGroup().addTo(map);
     const ginzaLayer = L.layerGroup().addTo(map);
+    const marunouchiLayer = L.layerGroup();
+    const yurakuchoLayer = L.layerGroup();
     const stationLabels = [];
     TOKYO.areas.forEach(function (area) {
       const button = element("button", "area-button");
@@ -507,11 +538,13 @@
         title: button.title, keyboard: true
       }).addTo(areaLayer).on("click", focusArea);
     });
-    function addRailLine(stations, layer, color, name, loop, tooltipClass) {
-      const points = stations.map(function (station) { return station.point; });
-      if (loop) points.push(stations[0].point);
-      L.polyline(points, { color: "#fff", weight: 7, opacity: 0.85, interactive: false }).addTo(layer);
-      L.polyline(points, { color: color, weight: 3.5, opacity: 0.9, interactive: false }).addTo(layer);
+    function addRailLine(stations, layer, color, name, loop, tooltipClass, segments) {
+      const paths = segments || [stations.map(function (station) { return station.point; })];
+      if (loop) paths[0].push(stations[0].point);
+      paths.forEach(function (points) {
+        L.polyline(points, { color: "#fff", weight: 7, opacity: 0.85, interactive: false }).addTo(layer);
+        L.polyline(points, { color: color, weight: 3.5, opacity: 0.9, interactive: false }).addTo(layer);
+      });
       stations.forEach(function (station) {
         const marker = L.circleMarker(station.point, {
           radius: 3, color: color, weight: 1.5, fillColor: "#fffdf8", fillOpacity: 1
@@ -523,6 +556,17 @@
     addRailLine(TOKYO.stations, railLayer, "#40883b", "JR Yamanote Line", true, "station-tooltip");
     addRailLine(TOKYO.ginzaStations, ginzaLayer, "#f39700", "Tokyo Metro Ginza Line", false,
       "station-tooltip ginza-station-tooltip");
+    const marunouchiJunction = TOKYO.marunouchiStations.find(function (station) {
+      return station.name === "Nakano-sakaue";
+    });
+    const marunouchiPaths = [
+      TOKYO.marunouchiStations.map(function (station) { return station.point; }),
+      [marunouchiJunction].concat(TOKYO.marunouchiBranch).map(function (station) { return station.point; })
+    ];
+    addRailLine(TOKYO.marunouchiStations.concat(TOKYO.marunouchiBranch), marunouchiLayer, "#e60012",
+      "Tokyo Metro Marunouchi Line", false, "station-tooltip marunouchi-station-tooltip", marunouchiPaths);
+    addRailLine(TOKYO.yurakuchoStations, yurakuchoLayer, "#c1a470", "Tokyo Metro Yurakucho Line", false,
+      "station-tooltip yurakucho-station-tooltip");
     function updateStationLabels() {
       stationLabels.forEach(function (station) {
         station.marker.unbindTooltip();
@@ -541,6 +585,12 @@
     });
     document.getElementById("show-ginza").addEventListener("change", function (event) {
       if (event.target.checked) map.addLayer(ginzaLayer); else map.removeLayer(ginzaLayer);
+    });
+    document.getElementById("show-marunouchi").addEventListener("change", function (event) {
+      if (event.target.checked) map.addLayer(marunouchiLayer); else map.removeLayer(marunouchiLayer);
+    });
+    document.getElementById("show-yurakucho").addEventListener("change", function (event) {
+      if (event.target.checked) map.addLayer(yurakuchoLayer); else map.removeLayer(yurakuchoLayer);
     });
     document.getElementById("reset-map").addEventListener("click", function () {
       document.querySelectorAll(".area-button").forEach(function (button) { button.setAttribute("aria-pressed", "false"); });
@@ -582,6 +632,8 @@
       const stays = validateStays(jsyaml.load(await response.text(), { schema: jsyaml.JSON_SCHEMA }));
       const initialView = map && { center: map.getCenter(), zoom: map.getZoom() };
       const locations = stays.map(renderStay);
+      document.getElementById("sort-stays").disabled = stays.length < 2;
+      sortStays();
       document.getElementById("stay-count").textContent = String(stays.length);
       status.textContent = stays.length ? "" : "No stays yet. Add one to accommodations.yaml.";
       status.hidden = stays.length > 0;
@@ -595,5 +647,6 @@
 
   try { initializeMap(); }
   catch (error) { reportMap("The map couldn't start. Please reload. " + error.message); }
+  document.getElementById("sort-stays").addEventListener("change", sortStays);
   loadStays();
 })();
